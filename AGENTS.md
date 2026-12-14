@@ -22,7 +22,7 @@ idfkit package, not here.
 | Library API reference docs | idfkit pip package (`idfkit/.agents/skills/developing-with-idfkit/`) | No — contribute upstream |
 | Discovery of those docs | `skills/developing-with-idfkit/SKILL.md` + `scripts/discover.py` | Yes |
 | Tool-driven workflow playbooks | `skills/{simulate,validate,new-model,…}/SKILL.md` | Yes |
-| Sub-agents | `agents/*.md` | Yes |
+| Sub-agents | `agents/*.md`, checked by `tests/agents/test_agents.py` against the pinned server | Yes |
 | Slash commands | `commands/*.md` | Yes |
 | Context hooks | `hooks/hooks.json`, `scripts/*.sh` | Yes |
 | MCP server wiring | `.mcp.json` (`uvx idfkit-mcp@<version>`, pinned) | Yes, by review |

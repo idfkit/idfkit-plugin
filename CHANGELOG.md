@@ -6,6 +6,49 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The `energy-modeler`, `hvac-designer` and `envelope-analyst` agents are rewritten against what the
+  pinned idfkit-mcp actually does. Each confirms which model is loaded, simulates before calling a
+  model done (a design-day run needs no weather file), names the ASHRAE edition it applies, and
+  ends with a defined report for its caller. `hvac-designer` now covers sizing flags, design days,
+  thermostats and zone equipment lists, loop topology, outdoor air, condenser loops,
+  `HVACTemplate:*`, node naming and 62.1 ventilation. `envelope-analyst` is read-only, reads full
+  constructions, takes U-factors and SHGC from `EnvelopeSummary` or a hand calculation with air
+  films and framing, separates whole-window from centre-of-glass values, covers slabs, below-grade
+  walls and doors, and says what EnergyPlus cannot show (thermal bridges, condensation).
+- `energy-modeler` and `hvac-designer` preload the `idf-conventions`, `validate` and `weather`
+  skills and have 60 turns; `envelope-analyst` preloads `idf-conventions` and has 30.
+- The README describes each agent, how to call one, and that agents come with the Claude Code
+  plugin only.
+
+### Added
+
+- `tests/agents/test_agents.py`, run in CI against the idfkit-mcp that `.mcp.json` pins, checks
+  every agent's frontmatter and preloaded skills, and every tool, tool argument, resource and
+  EnergyPlus object type it names.
+
+### Fixed
+
+- The `envelope-analyst` agent gave roof U-factor targets of 0.027 to 0.063 labelled W/m²·K; those
+  are ASHRAE 90.1 values in Btu/h·ft²·°F. It now states the unit rule and has the criteria looked
+  up for the stated edition and climate zone. It also named `Construction:InternalSource`, which
+  EnergyPlus replaced with `ConstructionProperty:InternalHeatSource` in 9.5, and left out
+  Table 5.5-0.
+- The `simulate` skill and `/quick-sim` gave ASHRAE 90.1's unmet-hour limit as 300 hours each for
+  heating and cooling. It is 300 hours in which any zone is unmet for heating or cooling, combined;
+  both now read the `Facility` row and report the bounds of the combined count.
+- The `idf-conventions` skill called object names case-sensitive; EnergyPlus and idfkit treat them
+  as case-insensitive. It and the `validate` skill no longer say `check_model_integrity` checks
+  HVAC references or controls beyond what it does.
+- The `simulate` skill and `/quick-sim` told the agent to run `design_day=true, annual=true`
+  together. EnergyPlus refuses `-D` with `-a`, so the run never started; they now run `annual=true`
+  with the sizing flags on.
+- The startup hook looks for EnergyPlus where idfkit does (`ENERGYPLUS_DIR`, `PATH`, `/opt/eplus`
+  and the platform install roots) and picks the newest version, so it no longer warns on hosts
+  where simulation works. It no longer suggests an `energyplus_dir` plugin option, which the
+  plugin never declared.
+
 ## [0.3.1] - 2026-11-04
 
 ### Fixed

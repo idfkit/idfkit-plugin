@@ -32,8 +32,9 @@ The server may expose more — treat its live instructions as authoritative rath
 
 ### Object Naming
 - Use descriptive, meaningful names (e.g., "South Wall Zone 1" not "Wall1")
-- Object names are case-sensitive and must be unique within their type
+- Object names are case-insensitive and must be unique within their type: `Office A` and `office a` are the same name, and adding both fails
 - Type lookups are case-insensitive (both "Zone" and "zone" work)
+- Node names are plain strings, not references: `validate_model` does not check that two HVAC objects name the same node. Use one pattern (`{Component} {Inlet|Outlet} Node`) and reuse the exact string
 
 ### Field Names
 - idfkit uses snake_case Python field names: `direction_of_relative_north`, `ceiling_height`
@@ -45,14 +46,14 @@ The server may expose more — treat its live instructions as authoritative rath
 2. **Use `batch_add_objects` for multiple objects** — minimizes round-trips vs individual `add_object` calls
 3. **Use `get_available_references` for reference fields** — ensures valid values (e.g., zone names, schedule names)
 4. **Validate after modifications** — call `validate_model` to catch schema violations and dangling references
-5. **Run `check_model_integrity` before simulation** — catches domain-level issues (zones without surfaces, orphan schedules, boundary mismatches, HVAC reference errors)
+5. **Run `check_model_integrity` before simulation** — catches domain-level issues (zones without surfaces, orphan schedules, boundary mismatches, a `ZoneHVAC:EquipmentConnections` naming a missing zone). It does not check HVAC loops, branches or nodes: a design-day `run_simulation` does
 6. **Check references before removing objects** — `remove_object` blocks if the object is referenced (use `force=True` only when intentional)
 7. **Use `rename_object` instead of remove+add** — it automatically updates all references
 8. **Read resources for object data** — use `idfkit://model/objects/{type}/{name}` to inspect objects and `idfkit://model/references/{name}` to check references
 
 ### Version Support
 - Supported EnergyPlus versions: 8.9.0 through the latest supported (currently 26.2.0); idfkit exposes the newest as `LATEST_VERSION`
-- Default version for new models: the latest supported version
+- Default version for new models: the latest supported version, which may be newer than the EnergyPlus installed; pass `new_model(version=...)` to match the install, and `migrate_model` a model older than it (`run_simulation` does not migrate)
 - Schemas are bundled — no EnergyPlus installation needed for editing or schema validation; only simulation and version migration require an EnergyPlus install
 
 ### Common Object Categories

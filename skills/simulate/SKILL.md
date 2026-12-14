@@ -26,9 +26,10 @@ Simulate the model: $ARGUMENTS
 
 5. **Run simulation** — Use `run_simulation` with appropriate parameters:
    - `weather_file`: path to the EPW file
-   - `design_day`: true to run the sizing (design-day) periods
+   - `design_day`: true for a design-day-only run of the `SizingPeriod:DesignDay` objects (no weather file needed)
    - `annual`: true for the full-year run
-   - For an autosized model, run `design_day=true, annual=true` together so sizing feeds the annual run
+   - Never set both: EnergyPlus refuses `-D` with `-a`. For an autosized model, run `annual=true` with
+     `SimulationControl`'s zone, system and plant sizing flags on; EnergyPlus sizes before the annual period
    - `readvars`: true if you want standard ReadVars CSV output (`eplusout.csv`)
    - Report progress and any warnings during the run
 
@@ -36,9 +37,12 @@ Simulate the model: $ARGUMENTS
    - **Energy consumption**: Total site/source energy, by end-use category
    - **Energy intensity**: kWh/m² (or kBtu/ft²)
    - **Peak loads**: Heating and cooling design loads
-   - **Unmet hours**: Occupied hours where setpoints weren't met — reported **separately** for heating
-     and cooling. ASHRAE 90.1 G3.1.2.3 targets **≤ 300 occupied unmet hours each** (not a heating +
-     cooling sum); for a baseline/proposed comparison the two models should also differ by ≤ 50 hours.
+   - **Unmet hours**: ASHRAE 90.1 G3.1.2.3 allows **300 occupied hours in which any zone is unmet for
+     heating or cooling** — one combined count, not 300 each — and the proposed design may exceed the
+     baseline by at most 50. EnergyPlus reports heating and cooling separately: read the `Facility`
+     row with `query_simulation_table(report_name="SystemSummary", table_name="Time Setpoint Not Met")`
+     (summing zone rows counts an hour once per unmet zone). The combined count lies between the
+     larger of the occupied heating and cooling values and their sum; report which bound you quote.
    - **QA flags / errors**: resolve `qa_flags` and any severe errors or warnings from the simulation
 
 7. **Peak load analysis** — Read the `idfkit://simulation/peak-loads` resource and use `analyze_peak_loads` to decompose facility and zone peaks into components and flag QA issues. (This requires the SensibleHeatGainSummary and HVACSizingSummary reports to be requested in the model.)
