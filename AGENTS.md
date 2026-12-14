@@ -87,4 +87,6 @@ depending on `idfkit-mcp` and `idfkit-lsp`, and adopting in wave 2 after them.
   and opens a pull request when a pin moves. A pin never moves backwards. Each
   server's release dispatches it too, naming itself in `offered_by`.
   `rehearse-candidate.yml` rehearses
-  through the two servers, since this repository holds no code that calls idfkit.
+  through the two servers, since the only code here that calls idfkit is
+  `tests/agents/test_agents.py`, which uses the idfkit the pinned idfkit-mcp
+  brings and pins none of its own.

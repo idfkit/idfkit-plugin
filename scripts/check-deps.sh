@@ -38,8 +38,9 @@ ep_version_of() {
 
 candidates=()
 if [[ -n "${ENERGYPLUS_DIR:-}" ]]; then
-    # idfkit accepts the directory or the executable itself.
-    if [[ -f "$ENERGYPLUS_DIR" ]]; then candidates+=("$(dirname "$ENERGYPLUS_DIR")"); else candidates+=("$ENERGYPLUS_DIR"); fi
+    # idfkit accepts the directory or the executable itself, and resolves symlinks first.
+    ep_env=$(readlink -f "$ENERGYPLUS_DIR" 2>/dev/null || echo "$ENERGYPLUS_DIR")
+    if [[ -f "$ep_env" ]]; then candidates+=("$(dirname "$ep_env")"); else candidates+=("$ep_env"); fi
 fi
 if ep_bin=$(command -v energyplus 2>/dev/null); then
     ep_bin=$(readlink -f "$ep_bin" 2>/dev/null || echo "$ep_bin")

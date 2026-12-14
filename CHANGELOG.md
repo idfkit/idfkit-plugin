@@ -17,8 +17,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   constructions, takes U-factors and SHGC from `EnvelopeSummary` or a hand calculation with air
   films and framing, separates whole-window from centre-of-glass values, covers slabs, below-grade
   walls and doors, and says what EnergyPlus cannot show (thermal bridges, condensation).
-- `energy-modeler` and `hvac-designer` preload the `idf-conventions`, `validate` and `weather`
-  skills and have 60 turns; `envelope-analyst` preloads `idf-conventions` and has 30.
+- All three agents preload the `idfkit:idf-conventions` skill. `energy-modeler` and
+  `hvac-designer` have 60 turns and `envelope-analyst` 30. `envelope-analyst` cannot run Bash or
+  Claude Code's file-editing tools.
 - The README describes each agent, how to call one, and that agents come with the Claude Code
   plugin only.
 
@@ -26,7 +27,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `tests/agents/test_agents.py`, run in CI against the idfkit-mcp that `.mcp.json` pins, checks
   every agent's frontmatter and preloaded skills, and every tool, tool argument, resource and
-  EnergyPlus object type it names.
+  EnergyPlus object type it names. A preloaded skill must be named `idfkit:<skill>` and take no
+  arguments, and a read-only agent must deny every tool that writes.
 
 ### Fixed
 
@@ -45,8 +47,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   together. EnergyPlus refuses `-D` with `-a`, so the run never started; they now run `annual=true`
   with the sizing flags on.
 - The startup hook looks for EnergyPlus where idfkit does (`ENERGYPLUS_DIR`, `PATH`, `/opt/eplus`
-  and the platform install roots) and picks the newest version, so it no longer warns on hosts
-  where simulation works. It no longer suggests an `energyplus_dir` plugin option, which the
+  and the platform install roots, resolving a symlinked `ENERGYPLUS_DIR`) and picks the newest
+  version, so it no longer warns on hosts where simulation works. It no longer suggests an `energyplus_dir` plugin option, which the
   plugin never declared.
 
 ## [0.3.1] - 2026-11-04

@@ -62,6 +62,9 @@ READ_ONLY_AGENT_MAY_CALL = {
     "store_files",
 }
 MCP_PREFIXES = ("mcp__plugin_idfkit_idfkit__", "mcp__idfkit__")
+# Claude Code tools that change files or run commands: a read-only agent must deny them all.
+WRITING_BUILTINS = {"Bash", "Edit", "NotebookEdit", "Write"}
+PLUGIN_NAME = json.loads((REPO_ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["name"]
 
 # Summary report names the agents cite; checked against Output:Table:SummaryReports.
 REPORT_NAMES = {
@@ -96,23 +99,38 @@ NOT_OBJECT_TYPES = REPORT_NAMES | {
     "ZoneSum",
     "Yes",
     "No",
+    "Bash",
     "Edit",
     "Write",
     "NotebookEdit",
 }
 
 
+def _unquote(value: str) -> str:
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
 def _split(path: Path) -> tuple[dict[str, str], str]:
-    text = path.read_text(encoding="utf-8")
+    """Frontmatter as flat strings (a YAML block list becomes "a, b") and the body."""
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
     match = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.DOTALL)
     if not match:
         raise AssertionError(f"{path.name}: no frontmatter")
     meta: dict[str, str] = {}
+    key = None
     for line in match.group(1).splitlines():
+        item = re.fullmatch(r"\s+-\s+(.*)", line)
+        if item and key is not None:
+            meta[key] = ", ".join(v for v in (meta[key], _unquote(item.group(1))) if v)
+            continue
         key, sep, value = line.partition(":")
-        if not sep or line.startswith(" "):
+        if not sep or line.startswith((" ", "\t")):
             raise AssertionError(f"{path.name}: unreadable frontmatter line {line!r}")
-        meta[key.strip()] = value.strip()
+        key = key.strip()
+        meta[key] = _unquote(value)
     return meta, match.group(2)
 
 
@@ -124,11 +142,15 @@ def _code_spans(body: str) -> list[str]:
     return re.findall(r"`([^`\n]+)`", body)
 
 
-def _skill_meta(name: str) -> dict[str, str]:
-    path = SKILLS / name / "SKILL.md"
+def _skill(name: str) -> tuple[dict[str, str], str]:
+    """A preloaded skill of this plugin, named bare or as ``<plugin>:<skill>``."""
+    plugin, sep, bare = name.rpartition(":")
+    if sep and plugin != PLUGIN_NAME:
+        raise AssertionError(f"skill {name!r} is not one of this plugin's")
+    path = SKILLS / bare / "SKILL.md"
     if not path.is_file():
         raise AssertionError(f"skill {name!r} does not exist")
-    return _split(path)[0]
+    return _split(path)
 
 
 class TestFrontmatter(unittest.TestCase):
@@ -153,8 +175,13 @@ class TestFrontmatter(unittest.TestCase):
             meta, _ = _split(path)
             for skill in _list(meta.get("skills", "")):
                 with self.subTest(agent=path.name, skill=skill):
-                    flag = _skill_meta(skill).get("disable-model-invocation", "false")
+                    self.assertTrue(skill.startswith(f"{PLUGIN_NAME}:"), "name it as <plugin>:<skill>")
+                    skill_meta, skill_body = _skill(skill)
+                    flag = skill_meta.get("disable-model-invocation", "false").lower()
                     self.assertNotEqual(flag, "true", "a model cannot load a user-only skill")
+                    # A preloaded skill is injected with no arguments, so a task-style skill
+                    # ("Search for weather data near: $ARGUMENTS") would arrive as an empty order.
+                    self.assertNotIn("$ARGUMENTS", skill_body, "a preloaded skill must not expect arguments")
 
     def test_design_day_and_annual_are_never_combined(self) -> None:
         # EnergyPlus refuses -D with -a, so a run with both never starts.
@@ -192,8 +219,12 @@ def _pinned_server() -> tuple[set[str], dict[str, set[str]], set[str], set[str]]
         async with Client(transport=mcp) as client:
             tools = await client.list_tools()
             resources = {str(r.uri) for r in await client.list_resources()}
-            resources |= {str(t.uriTemplate) for t in await client.list_resource_templates()}
-        args = {t.name: set(t.inputSchema.get("properties", {})) for t in tools}
+            resources |= {
+                str(getattr(t, "uri_template", None) or t.uriTemplate) for t in await client.list_resource_templates()
+            }
+        # MCP SDK v2 renames inputSchema to input_schema (and uriTemplate to uri_template, above).
+        schemas = {t.name: getattr(t, "input_schema", None) or t.inputSchema for t in tools}
+        args = {name: set(schema.get("properties", {})) for name, schema in schemas.items()}
         writers = {t.name for t in tools if not _read_only(t)}
         return set(args), args, resources, writers
 
@@ -252,6 +283,9 @@ class TestPinnedServer(unittest.TestCase):
             if "Read-only" not in meta["description"]:
                 continue
             denied = set(_list(meta.get("disallowedTools", "")))
+            for builtin in sorted(WRITING_BUILTINS):
+                with self.subTest(agent=path.name, tool=builtin):
+                    self.assertTrue(builtin in denied, f"{builtin} is not denied")
             for tool in sorted(self.writers - READ_ONLY_AGENT_MAY_CALL):
                 for prefix in MCP_PREFIXES:
                     with self.subTest(agent=path.name, tool=prefix + tool):
