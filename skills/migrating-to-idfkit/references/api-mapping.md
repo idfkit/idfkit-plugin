@@ -84,7 +84,7 @@ idfkit 1.3 ships a typed document class per EnergyPlus release (`IDFDocumentV22_
 
 | Need | idfkit 1.3 | Notes |
 |---|---|---|
-| A document of the releases the project supports | a union alias, e.g. `EPDocument: TypeAlias = IDFDocumentV22_2 \| … \| IDFDocumentV25_2`, and a matching tuple | A type checker then offers only the object types and fields every supported release has. Define it once, in the module that builds the base document. |
+| A document of the releases the project supports (the range agreed with the user, not only what CI runs) | a union alias, e.g. `EPDocument: TypeAlias = IDFDocumentV22_2 \| … \| IDFDocumentV25_2`, and a matching tuple | A type checker then offers only the object types and fields every supported release has. Define it once, in the module that builds the base document. |
 | Narrow a loaded or new document | `as_version(doc, SUPPORTED_TYPES)` (checked at run time); `load_idf(path, version, as_type=SUPPORTED_TYPES)` | Loaders return `AnyIDFDocument` from 1.3: state the release when loading, or nothing is checked. |
 | Create an object | `doc["Material"].add(name, roughness=..., ...)` | Returns the object's class. For a type whose fields differ across the supported releases (in epinterface: `Lights` and `ElectricEquipment`, whose design-level field was renamed in 24.1, and `People`), pyright finds no single signature: use `doc.get_collection("Lights").add` and say why in a comment. |
 | Fields named at run time | `fields: dict[str, Any] = {...}; doc["Construction"].add(name, **fields)` | A `**dict` with a precise value type (`dict[str, float \| str]`) is checked against every keyword, `validate` included, and fails; `dict[str, Any]` says idfkit checks it at run time. |
