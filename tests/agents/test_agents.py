@@ -25,8 +25,15 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 AGENTS = sorted((REPO_ROOT / "agents").glob("*.md"))
 SKILLS = REPO_ROOT / "skills"
+# Skills about writing Python against the idfkit library, which never call the MCP server
+# (AGENTS.md, "Design boundary"). Their `name(...)` spans are library calls, not tool calls.
+LIBRARY_SKILLS = {"developing-with-idfkit", "migrating-to-idfkit"}
 # Every file that tells a model which tools to call: tool and resource names are checked in all of them.
-TOOL_TEXTS = AGENTS + sorted(SKILLS.glob("*/SKILL.md")) + sorted((REPO_ROOT / "commands").glob("*.md"))
+TOOL_TEXTS = (
+    AGENTS
+    + sorted(p for p in SKILLS.glob("*/SKILL.md") if p.parent.name not in LIBRARY_SKILLS)
+    + sorted((REPO_ROOT / "commands").glob("*.md"))
+)
 
 # Frontmatter keys Claude Code reads for a sub-agent. hooks, mcpServers and permissionMode are
 # ignored for plugin agents, so an agent here must not rely on them.
