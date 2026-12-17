@@ -55,6 +55,29 @@ The reference documentation lives **inside the idfkit pip package** (>=0.13, at
 discovers and routes to it — install once, and every project automatically gets the
 docs matched to its pinned idfkit version.
 
+## Agents
+
+Three sub-agents ship with the Claude Code plugin. Claude hands work to one when the task matches
+its description; to choose one yourself, ask for it by name ("use the hvac-designer agent to size
+the chilled water loop").
+
+| Agent | Use it for | Changes the model? |
+|---|---|---|
+| `energy-modeler` | Whole-model work: building a model from a description; changing loads, schedules, geometry or simulation settings; running simulations and resolving their QA flags. | Yes |
+| `hvac-designer` | Adding, replacing, sizing or troubleshooting HVAC: zone equipment, air, plant and condenser loops, controls, outdoor air, unmet hours. | Yes |
+| `envelope-analyst` | Reviewing constructions, glazing and window-to-wall ratio against ASHRAE 90.1, returning a compliance table and recommended changes. | No: it cannot call the editing tools |
+
+- The agents work on the model loaded in the idfkit MCP server, which they share with the main
+  conversation. Run one modifying agent at a time, and save with `save_model` when you want to
+  keep the result: agents leave their edits unsaved unless asked.
+- Each agent ends with a report: what changed, the validation and simulation results, the
+  assumptions it made, and what it could not assess.
+- Simulation steps need EnergyPlus (see Requirements). Without it the agents still edit and
+  validate, and say that the model has not been simulated.
+- Agents are a Claude Code feature: they install with the full plugin only. The `npx skills`,
+  `gh skill`, Gemini and Codex installs carry the skills (and the Codex manifest the MCP server),
+  but no agents.
+
 ## Installation
 
 ### Claude Code — full plugin (recommended)

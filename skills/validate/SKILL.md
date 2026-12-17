@@ -12,7 +12,7 @@ Validate the currently loaded model. Optional filter: $ARGUMENTS
 
 1. **Run validation** — Use `validate_model` (optionally with `object_types` filter if the user specified specific types). Reference integrity is checked by default (`check_references=True`).
 
-2. **Check model integrity** — Use `check_model_integrity` for domain-level QA: zones without surfaces, missing required controls, orphan schedules, boundary condition mismatches, fenestration host errors, and HVAC zone reference issues.
+2. **Check model integrity** — Use `check_model_integrity` for domain-level QA: zones without surfaces, missing required singleton objects (Version, Building, Timestep, RunPeriod, SimulationControl), orphan schedules, boundary condition mismatches, fenestration host errors, and `ZoneHVAC:EquipmentConnections` naming a missing zone. It does not check HVAC loops, branches, nodes or setpoint managers, and `validate_model` cannot see a mistyped node name: only a simulation finds those. Neither checks that `SimulationControl`'s sizing flags are on.
 
 3. **Categorize issues** using the real `ValidationResult` shape. It reports three severities —
    **ERROR**, **WARNING**, **INFO** — and `error_count` / `warning_count` / `info_count`. Each item

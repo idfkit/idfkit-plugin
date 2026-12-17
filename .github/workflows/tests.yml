@@ -22,6 +22,26 @@ jobs:
       - name: Run discovery tests
         run: python -m unittest tests.discovery.test_discover -v
 
+  agents:
+    # Checks agents/*.md: frontmatter, preloaded skills, the README, and every tool, tool argument,
+    # resource and EnergyPlus object type an agent names, against the idfkit-mcp that .mcp.json pins
+    # (and the idfkit it brings). A pin bump that drops a tool an agent relies on fails here.
+    name: agents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the pinned idfkit-mcp
+        run: |
+          pin=$(python -c "import json; print(json.load(open('.mcp.json'))['mcpServers']['idfkit']['args'][0].split('@', 1)[1])")
+          python -m pip install "idfkit-mcp==${pin}"
+      - name: Run agent tests
+        env:
+          IDFKIT_AGENT_TESTS_REQUIRE_SERVER: "1"
+        run: python -m unittest tests.agents.test_agents -v
+
   consumer-register:
     # This repository is `idfkit-plugin` in the consumer register, governance/consumers.toml in
     # idfkit-conformance (feature 004). The called workflow asserts that the register still
