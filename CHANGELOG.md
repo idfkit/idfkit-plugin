@@ -60,8 +60,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   with the sizing flags on.
 - The startup hook looks for EnergyPlus where idfkit does (`ENERGYPLUS_DIR`, `PATH`, `/opt/eplus`
   and the platform install roots, resolving a symlinked `ENERGYPLUS_DIR`) and picks the newest
-  version, so it no longer warns on hosts where simulation works. It no longer suggests an `energyplus_dir` plugin option, which the
-  plugin never declared.
+  version, so it no longer warns on hosts where simulation works. It no longer suggests an
+  `energyplus_dir` plugin option, which the plugin never declared.
+- The README lists the `building-energy-sci-review-extension` skill, separates `idf-conventions`
+  (loaded automatically) from the workflow skills, describes the `SessionStart` dependency check,
+  includes the LSP in the full-plugin install and gives the install command that discovery
+  actually suggests for each environment, as AGENTS.md now does too.
 
 ## [0.3.1] - 2026-11-04
 

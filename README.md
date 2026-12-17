@@ -26,9 +26,11 @@ Claude Code, Cursor, Copilot, Gemini, Codex, and any MCP-capable client.
 | **MCP server** (`uvx idfkit-mcp@<version>`, pinned in `.mcp.json`) | Tools and `idfkit://…` resources to load, query, edit, validate, and simulate IDF / epJSON models. |
 | **`developing-with-idfkit` skill** | Discovers the idfkit installed in your project and loads **version-matched** reference docs for writing Python against the library. |
 | **`migrating-to-idfkit` skill** | Ports a Python codebase from archetypal, eppy or geomeppy to idfkit's native API without silently changing results: inventory, consumer contract, a regression baseline captured under the old stack, then a staged port. Builds on `developing-with-idfkit` and the superpowers process skills. |
-| **Workflow skills** | Task playbooks that orchestrate the MCP tools: `simulate`, `validate`, `new-model`, `load-model`, `energy-audit`, `weather`, `upgrade-version`, `idf-conventions`, `docs`. |
+| **Workflow skills** | Task playbooks that orchestrate the MCP tools: `simulate`, `validate`, `new-model`, `load-model`, `energy-audit`, `weather`, `upgrade-version`, `docs`. |
+| **`idf-conventions` skill** | EnergyPlus and idfkit naming and modelling conventions, which Claude loads by itself when it works on IDF, epJSON or Python files. Not a command you run. |
+| **`building-energy-sci-review-extension` skill** | Extension for the separate `sci-review` plugin, whose `scientific-review` skill finds and loads it: adds a building physicist perspective, a building-energy reference document and idfkit model checks to a review panel. Not for direct use. |
 | **Agents** | Focused sub-agents: `energy-modeler`, `envelope-analyst`, `hvac-designer`. |
-| **Commands & hooks** | `/quick-sim` slash command; context hooks that nudge agents toward the structured MCP tools when they touch `.idf` / `.epJSON` / `.epw` / `.ddy` files. |
+| **Commands & hooks** | `/quick-sim` slash command; a `SessionStart` hook (`scripts/check-deps.sh`) that reports at startup whether `uvx` and an EnergyPlus installation are present, with a warning for each one missing; a `PreToolUse` context hook (`scripts/inject-idf-context.sh`) that nudges agents toward the structured MCP tools when they touch `.idf` / `.epJSON` / `.epw` / `.ddy` files. |
 | **LSP** | Python LSP for idfkit-based code (`idfkit-lsp`) via `.lsp.json`. |
 
 > **Note on the LSP.** `idfkit-lsp` is a language server for *Python code that
@@ -83,7 +85,7 @@ the chilled water loop").
 
 ### Claude Code — full plugin (recommended)
 
-Installs the MCP server, skills, agents, commands, and hooks together:
+Installs the MCP server, the LSP, skills, agents, commands, and hooks together:
 
 ```
 /plugin marketplace add idfkit/idfkit-plugin
@@ -164,8 +166,13 @@ The `developing-with-idfkit` skill runs
 2. Runs `import idfkit; print(idfkit.__path__[0])` to locate the installed package.
 3. Loads `<idfkit_path>/.agents/skills/developing-with-idfkit/SKILL.md` and routes
    into its `references/`.
-4. Falls back with actionable instructions when idfkit is missing (`pip install
-   idfkit`) or predates bundled skills (upgrade, or use docs.idfkit.com).
+4. Falls back with actionable instructions when idfkit is missing or predates
+   bundled skills (upgrade, or use docs.idfkit.com). When idfkit is missing, the
+   instruction names the install command for the environment detected in step 1:
+   `<venv python> -m pip install idfkit` for a virtual environment, `conda install
+   -c conda-forge idfkit`, `pipenv install idfkit`, `poetry add idfkit`,
+   `pdm add idfkit` or `uv add idfkit`; for a system interpreter it names
+   `<python> -m pip install idfkit` and advises creating a virtual environment first.
 
 ## License
 

@@ -41,9 +41,13 @@ skill by:
    system `python3` / `python`.
 2. Running `import idfkit; print(idfkit.__path__[0])` to locate the package.
 3. Loading `<idfkit_path>/.agents/skills/developing-with-idfkit/SKILL.md`.
-4. Falling back to `pip install idfkit` when missing (exit 1), an upgrade prompt
-   when the installed idfkit predates bundled skills (exit 2), or
-   https://docs.idfkit.com as a last resort.
+4. Falling back, when idfkit is missing (exit 1), to the install command for the
+   environment detected in step 1 (`install_advice()` in `discover.py`: `<venv
+   python> -m pip install idfkit`, `conda install -c conda-forge idfkit`,
+   `pipenv install idfkit`, `poetry add idfkit`, `pdm add idfkit`, `uv add
+   idfkit`, or `<python> -m pip install idfkit` with advice to create a virtual
+   environment first); to an upgrade prompt when the installed idfkit predates
+   bundled skills (exit 2); or to https://docs.idfkit.com as a last resort.
 
 Exit codes are part of the contract (0 success, 1 not installed, 2 too old, 3 no
 interpreter, 4 layout changed upstream, 5 bad argument). Preserve them — changes to
