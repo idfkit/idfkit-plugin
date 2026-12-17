@@ -25,10 +25,11 @@ Claude Code, Cursor, Copilot, Gemini, Codex, and any MCP-capable client.
 |---|---|
 | **MCP server** (`uvx idfkit-mcp@<version>`, pinned in `.mcp.json`) | Tools and `idfkit://…` resources to load, query, edit, validate, and simulate IDF / epJSON models. |
 | **`developing-with-idfkit` skill** | Discovers the idfkit installed in your project and loads **version-matched** reference docs for writing Python against the library. |
-| **Workflow skills** | Task playbooks that orchestrate the MCP tools: `simulate`, `validate`, `new-model`, `load-model`, `energy-audit`, `weather`, `upgrade-version`, `idf-conventions`, `docs`. |
-| **`building-energy-sci-review-extension` skill** | Extension consumed by the `sci-review` skill: adds a building physicist perspective, a building-energy reference document and idfkit model checks to a review panel. Not for direct use. |
+| **Workflow skills** | Task playbooks that orchestrate the MCP tools: `simulate`, `validate`, `new-model`, `load-model`, `energy-audit`, `weather`, `upgrade-version`, `docs`. |
+| **`idf-conventions` skill** | EnergyPlus and idfkit naming and modelling conventions, which Claude loads by itself when it works on IDF, epJSON or Python files. Not a command you run. |
+| **`building-energy-sci-review-extension` skill** | Extension for the separate `sci-review` plugin, whose `scientific-review` skill finds and loads it: adds a building physicist perspective, a building-energy reference document and idfkit model checks to a review panel. Not for direct use. |
 | **Agents** | Focused sub-agents: `energy-modeler`, `envelope-analyst`, `hvac-designer`. |
-| **Commands & hooks** | `/quick-sim` slash command; a `SessionStart` hook (`scripts/check-deps.sh`) that checks at startup for `uvx` and an EnergyPlus installation and prints a warning for each one missing; a `PreToolUse` context hook (`scripts/inject-idf-context.sh`) that nudges agents toward the structured MCP tools when they touch `.idf` / `.epJSON` / `.epw` / `.ddy` files. |
+| **Commands & hooks** | `/quick-sim` slash command; a `SessionStart` hook (`scripts/check-deps.sh`) that reports at startup whether `uvx` and an EnergyPlus installation are present, with a warning for each one missing; a `PreToolUse` context hook (`scripts/inject-idf-context.sh`) that nudges agents toward the structured MCP tools when they touch `.idf` / `.epJSON` / `.epw` / `.ddy` files. |
 | **LSP** | Python LSP for idfkit-based code (`idfkit-lsp`) via `.lsp.json`. |
 
 > **Note on the LSP.** `idfkit-lsp` is a language server for *Python code that
