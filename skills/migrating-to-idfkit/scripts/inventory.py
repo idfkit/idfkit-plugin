@@ -14,7 +14,10 @@ Reports, without importing the project:
 
 Re-run it at the end of a migration: old-library imports should be gone, and the
 only old-API names left should be `removeidfobject` and `copyidfobject`, which
-idfkit uses as its own primitives (they are reported separately).
+idfkit uses as its own primitives (they are reported separately). Calls made
+through idfkit itself (`idfkit.set_wwr(...)`, `simulation.simulate(...)` after
+`from idfkit import simulation`) share names with old-library calls and are not
+counted.
 
 Standard library only, so it runs before any dependency is installed.
 """
@@ -93,6 +96,27 @@ def imported_old_names(tree: ast.AST) -> tuple[set[str], set[str]]:
     return modules, names
 
 
+def idfkit_names(tree: ast.AST) -> set[str]:
+    """Names bound to idfkit or one of its modules or objects by an import."""
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.split(".")[0] == "idfkit":
+                    names.add(alias.asname or alias.name.split(".")[0])
+        elif isinstance(node, ast.ImportFrom) and node.module and node.module.split(".")[0] == "idfkit":
+            names.update(a.asname or a.name for a in node.names)
+    return names
+
+
+def receiver_root(node: ast.Attribute) -> str | None:
+    """The name at the root of `a.b.c` in `a.b.c.attr`, if it is a plain name."""
+    value = node.value
+    while isinstance(value, ast.Attribute):
+        value = value.value
+    return value.id if isinstance(value, ast.Name) else None
+
+
 def mentions(node: ast.AST | None, types: set[str]) -> bool:
     if node is None:
         return False
@@ -143,8 +167,12 @@ def scan(root: Path) -> dict:
             # Unparsable source: fall back to text matching (comments included).
             attr_names = [m.group(1) for m in re.finditer(r"\.(\w+)\b", src)]
         else:
-            # Attribute names in code only, so comments and strings don't count.
-            attr_names = [n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)]
+            # Attribute names in code only, so comments and strings don't count, and not
+            # those reached through idfkit itself (idfkit.set_wwr, simulation.simulate).
+            ours = idfkit_names(tree)
+            attr_names = [
+                n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute) and receiver_root(n) not in ours
+            ]
         for name in attr_names:
             if name in OLD_CALLS:
                 calls[name] += 1

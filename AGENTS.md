@@ -22,6 +22,7 @@ idfkit package, not here.
 | Library API reference docs | idfkit pip package (`idfkit/.agents/skills/developing-with-idfkit/`) | No — contribute upstream |
 | Discovery of those docs | `skills/developing-with-idfkit/SKILL.md` + `scripts/discover.py` | Yes |
 | Tool-driven workflow playbooks | `skills/{simulate,validate,new-model,…}/SKILL.md` | Yes |
+| Library workflow playbooks (MCP-free, e.g. porting a codebase to idfkit) | `skills/migrating-to-idfkit/` — workflow and old-library knowledge only; idfkit's own API reference stays upstream and is reached through `developing-with-idfkit` | Yes |
 | Sub-agents | `agents/*.md`, checked by `tests/agents/test_agents.py` against the pinned server | Yes |
 | Slash commands | `commands/*.md` | Yes |
 | Context hooks | `hooks/hooks.json`, `scripts/*.sh` | Yes |
