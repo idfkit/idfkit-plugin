@@ -22,7 +22,7 @@ idfkit package, not here.
 | Library API reference docs | idfkit pip package (`idfkit/.agents/skills/developing-with-idfkit/`) | No — contribute upstream |
 | Discovery of those docs | `skills/developing-with-idfkit/SKILL.md` + `scripts/discover.py` | Yes |
 | Tool-driven workflow playbooks | `skills/{simulate,validate,new-model,…}/SKILL.md` | Yes |
-| Sub-agents | `agents/*.md` | Yes |
+| Sub-agents | `agents/*.md`, checked by `tests/agents/test_agents.py` against the pinned server | Yes |
 | Slash commands | `commands/*.md` | Yes |
 | Context hooks | `hooks/hooks.json`, `scripts/*.sh` | Yes |
 | MCP server wiring | `.mcp.json` (`uvx idfkit-mcp@<version>`, pinned) | Yes, by review |
@@ -82,6 +82,11 @@ depending on `idfkit-mcp` and `idfkit-lsp`, and adopting in wave 2 after them.
   `check-consumer.yml` at a pinned governance tag and fails if the register no
   longer describes this repository.
 - **Adoption.** `bump-idfkit.yml` refuses to adopt an idfkit level until
-  idfkit-mcp has published a release pinning it, naming it, then moves the pin
-  in `.mcp.json` and opens a pull request. `rehearse-candidate.yml` rehearses
-  through the two servers, since this repository holds no code that calls idfkit.
+  idfkit-mcp has published a release pinning it, naming it, then moves the pins
+  in `.mcp.json` and `.lsp.json` to each server's newest release on that level
+  and opens a pull request when a pin moves. A pin never moves backwards. Each
+  server's release dispatches it too, naming itself in `offered_by`.
+  `rehearse-candidate.yml` rehearses
+  through the two servers, since the only code here that calls idfkit is
+  `tests/agents/test_agents.py`, which uses the idfkit the pinned idfkit-mcp
+  brings and pins none of its own.
