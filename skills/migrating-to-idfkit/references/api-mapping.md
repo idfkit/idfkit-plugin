@@ -34,7 +34,7 @@ Checked against idfkit 1.3.0 (rows unchanged since 1.2 were re-verified on it). 
 
 | Old | idfkit | Notes |
 |---|---|---|
-| `archetypal.EnergyPlusVersion(...)`, `.latest()` | version tuples; `idfkit.version_string(t)`; `idfkit.find_closest_version`; `idfkit.simulation.find_energyplus(version=...)` | `version=` is keyword-only and matches an **exact** (major, minor, patch); a two-part string gets patch 0, so `"24.1"` won't find a 24.1.1 install. Which version to default to (newest installed? newest supported?) is a contract decision for the brainstorm. Raise a clear error for unsupported majors instead of a `KeyError` in some per-major table. |
+| `archetypal.EnergyPlusVersion(...)`, `.latest()` | version tuples; `idfkit.version_string(t)`; `idfkit.find_closest_version`; `idfkit.simulation.find_energyplus(version=...)` | `version=` is keyword-only and matches an **exact** (major, minor, patch); a two-part string gets patch 0, so `"24.1"` won't find a 24.1.1 install. Choose the default from the supported range agreed in the brainstorm; "newest installed" can pick a release the code has no per-version tables for (in epinterface it crashed). Raise a clear error for unsupported majors instead of a `KeyError` in some per-major table. |
 
 ## 3. Geometry (geomeppy)
 
