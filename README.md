@@ -25,6 +25,7 @@ Claude Code, Cursor, Copilot, Gemini, Codex, and any MCP-capable client.
 |---|---|
 | **MCP server** (`uvx idfkit-mcp@<version>`, pinned in `.mcp.json`) | Tools and `idfkit://…` resources to load, query, edit, validate, and simulate IDF / epJSON models. |
 | **`developing-with-idfkit` skill** | Discovers the idfkit installed in your project and loads **version-matched** reference docs for writing Python against the library. |
+| **`migrating-to-idfkit` skill** | Ports a Python codebase from archetypal, eppy or geomeppy to idfkit's native API without silently changing results: inventory, consumer contract, a regression baseline captured under the old stack, then a staged port. Builds on `developing-with-idfkit` and the superpowers process skills. |
 | **Workflow skills** | Task playbooks that orchestrate the MCP tools: `simulate`, `validate`, `new-model`, `load-model`, `energy-audit`, `weather`, `upgrade-version`, `docs`. |
 | **`idf-conventions` skill** | EnergyPlus and idfkit naming and modelling conventions, which Claude loads by itself when it works on IDF, epJSON or Python files. Not a command you run. |
 | **`building-energy-sci-review-extension` skill** | Extension for the separate `sci-review` plugin, whose `scientific-review` skill finds and loads it: adds a building physicist perspective, a building-energy reference document and idfkit model checks to a review panel. Not for direct use. |

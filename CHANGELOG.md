@@ -25,6 +25,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- The `migrating-to-idfkit` skill, which ports a Python codebase from archetypal, eppy or geomeppy
+  to idfkit's native API without silently changing simulation results. It inventories old-library
+  usage (`scripts/inventory.py`), maps the public interface and its downstream consumers, captures a
+  regression baseline under the old stack before any code changes, and ports module by module in
+  dependency order through the superpowers process skills. Its references map old calls to idfkit
+  equivalents and list the behaviours that change results unnoticed, such as duplicate-name
+  handling, schedule weekday mapping, zone naming, default constructions and output objects. After
+  parity, it retires classes that mirror single EnergyPlus objects behind a byte-identical IDF
+  snapshot gate, and it warns that numpy scalars passed to `doc.add` can reach the IDF text as
+  `np.float64(...)`. It follows idfkit 1.3: objects are created through their typed collection, and
+  a final task types the code per EnergyPlus release (per-release document unions, `Any<Class>`
+  stubs, `idfkit check --targets`).
 - `tests/agents/test_agents.py`, run in CI against the idfkit-mcp that `.mcp.json` pins, checks
   every agent's frontmatter and preloaded skills, and every tool, tool argument, resource and
   EnergyPlus object type it names. A preloaded skill must be named `idfkit:<skill>` and take no
