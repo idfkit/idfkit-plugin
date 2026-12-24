@@ -6,8 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+
 ### Changed
 
+- The plugin delivers `idfkit-mcp` 0.13.0 and `idfkit-lsp` 0.6.0, each pinned exactly. Both run on
+  idfkit 1.4.1. In `idfkit://simulation/results`, unmet-hour totals now come from the `Facility`
+  row in occupied hours, and the unmet-hours flags judge ASHRAE 90.1's combined limit of 300 hours.
 - The `energy-modeler`, `hvac-designer` and `envelope-analyst` agents are rewritten against what the
   pinned idfkit-mcp actually does. Each confirms which model is loaded, simulates before calling a
   model done (a design-day run needs no weather file), names the ASHRAE edition it applies, and
@@ -101,7 +106,8 @@ First tagged release. Version 0.1.0 was never tagged, and its number covered eve
 
 - The `--prerelease=allow` flag in `.lsp.json`, because `idfkit-lsp` now depends on a stable idfkit.
 
-[Unreleased]: https://github.com/idfkit/idfkit-plugin/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/idfkit/idfkit-plugin/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/idfkit/idfkit-plugin/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/idfkit/idfkit-plugin/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/idfkit/idfkit-plugin/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/idfkit/idfkit-plugin/releases/tag/v0.2.0
